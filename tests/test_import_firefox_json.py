@@ -61,6 +61,19 @@ def test_load_full_entry():
     assert result[0][3] == 'desc'
 
 
+def test_load_untitled_bookmarks():
+    data = {'children': [
+        {'typeCode': 1, 'uri': 'https://example.org/one', 'tags': 'work'},
+        {'typeCode': 1, 'uri': 'https://example.org/two',
+         'annos': [{'name': 'bookmarkProperties/description', 'value': 'example'}]},
+    ]}
+
+    assert [item[:4] for item in import_firefox_json(data)] == [
+        ('https://example.org/one', '<no title>', ',work,', ''),
+        ('https://example.org/two', '<no title>', ',', 'example'),
+    ]
+
+
 def test_load_no_typecode():
     """test method."""
     # Arrange

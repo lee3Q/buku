@@ -3999,7 +3999,7 @@ def import_firefox_json(json, add_bookmark_folder_as_tag=False, unique_tag=None)
 
         return result
 
-    def extract_desc(entry):
+    def extract_desc(entry, title):
         try:
             d = [
                 anno for anno in entry['annos']
@@ -4007,15 +4007,15 @@ def import_firefox_json(json, add_bookmark_folder_as_tag=False, unique_tag=None)
             ]
             return d[0]['value']
         except Exception:
-            LOGDBG("ff_json: No description found for entry: {} {}".format(entry['uri'], entry['title']))
+            LOGDBG("ff_json: No description found for entry: {} {}".format(entry['uri'], title))
             return ""
 
-    def extract_tags(entry):
+    def extract_tags(entry, title):
         tags = []
         try:
             tags = entry['tags'].split(',')
         except Exception:
-            LOGDBG("ff_json: No tags found for entry: {} {}".format(entry['uri'], entry['title']))
+            LOGDBG("ff_json: No tags found for entry: {} {}".format(entry['uri'], title))
 
         return tags
 
@@ -4040,8 +4040,8 @@ def import_firefox_json(json, add_bookmark_folder_as_tag=False, unique_tag=None)
                         LOGDBG("ff_json: Non-Generic URL found, ignoring: {}".format(entry_title))
                         continue
 
-                    desc = extract_desc(bm_entry)
-                    bookmark_tags = extract_tags(bm_entry)
+                    desc = extract_desc(bm_entry, entry_title)
+                    bookmark_tags = extract_tags(bm_entry, entry_title)
 
                     # if parent_folder is not "None"
                     if add_bookmark_folder_as_tag and parent_folder:
