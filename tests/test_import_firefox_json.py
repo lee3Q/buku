@@ -243,6 +243,19 @@ def test_load_many_children():
 
     assert len(result) == 3
 
+def test_load_bookmarks_without_title():
+    data = {'children': [
+        {'typeCode': 1, 'uri': 'https://example.org/a', 'tags': 'web'},
+        {'typeCode': 1, 'uri': 'https://example.org/b',
+         'annos': [{'name': 'bookmarkProperties/description', 'value': 'note'}]},
+    ]}
+
+    assert [item[:4] for item in import_firefox_json(data)] == [
+        ('https://example.org/a', '<no title>', ',web,', ''),
+        ('https://example.org/b', '<no title>', ',', 'note'),
+    ]
+
+
 def test_load_container_no_title():
     """test method."""
 
