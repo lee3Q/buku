@@ -1131,6 +1131,22 @@ def test_get_firefox_db_paths(profiles, specified, expected):
         assert buku.get_firefox_db_paths(*profiles.keys(), specified=specified) == expected
 
 
+def test_firefox_profile_in_second_directory(tmp_path, monkeypatch):
+    from pathlib import Path
+
+    from buku import get_firefox_db_paths
+
+    monkeypatch.setenv('HOME', str(tmp_path))
+    monkeypatch.setenv('USERPROFILE', str(tmp_path))
+    folders = ('~/.mozilla/firefox', '~/.config/mozilla/firefox')
+    for folder in reversed(folders):
+        path = os.path.join(folder, 'work', 'places.sqlite')
+        database = Path(path).expanduser()
+        database.parent.mkdir(parents=True)
+        database.touch()
+        assert get_firefox_db_paths(*folders, specified='work') == {'work': path}
+
+
 @pytest.mark.parametrize(
     "platform, params",
     [

@@ -3797,8 +3797,11 @@ def get_firefox_db_paths(*default_ff_folders, specified=None):
     result = {}
     for folder in default_ff_folders:
         profiles = ([specified] if specified else get_firefox_profile_names(folder))
-        result.update({s: os.path.join(_profile_path(folder, s), 'places.sqlite')
-                       for s in profiles if s not in result})
+        for profile in profiles:
+            path = os.path.join(_profile_path(folder, profile), 'places.sqlite')
+            if profile not in result or (not os.path.isfile(os.path.expanduser(result[profile])) and
+                                         os.path.isfile(os.path.expanduser(path))):
+                result[profile] = path
     return result
 
 
