@@ -412,3 +412,16 @@ def test_load_multiple_tags():
 
     assert len(result) == 1
     assert result[0][2] == ",tag1,tag2,"
+
+
+def test_load_untitled_bookmarks_with_missing_metadata():
+    data = {'children': [
+        {'typeCode': 1, 'uri': 'https://example.org/one', 'tags': 'news'},
+        {'typeCode': 1, 'uri': 'https://example.org/two',
+         'annos': [{'name': 'bookmarkProperties/description', 'value': 'A note'}]},
+    ]}
+
+    assert [item[:4] for item in import_firefox_json(data)] == [
+        ('https://example.org/one', '<no title>', ',news,', ''),
+        ('https://example.org/two', '<no title>', ',', 'A note'),
+    ]
