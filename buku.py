@@ -2806,13 +2806,13 @@ class BukuDb:
 
         if not resultset:
             resultset = self.get_rec_all(order=order)
-            if not resultset:
+            if not resultset and not self._to_export:
                 print('No records found')
                 return False
 
         old = self._to_export or {}
         if self._to_export is not None:
-            _resultset = dict(old)
+            _resultset = {url: row for url, row in old.items() if isinstance(row, BookmarkVar)}
             _resultset.update({x.url: x for x in resultset if x.url in old})
             resultset = self._sort(_resultset.values(), order)
             self._to_export = None
