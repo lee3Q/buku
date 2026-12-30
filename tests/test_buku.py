@@ -1311,9 +1311,21 @@ def test_convert_bookmark_set_html_escapes():
     bms = [(1, "https://www.google.com/search?q=a&hl=en", "<input>: A & B", ",html,", 'Use "open"', 0)]
     res = convert_bookmark_set(bms, export_type="html")
 
-    assert 'HREF="https://www.google.com/search?q=a&hl=en"' in res["data"]
+    assert 'HREF="https://www.google.com/search?q=a&amp;hl=en"' in res["data"]
     assert ">&lt;input&gt;: A &amp; B</A>" in res["data"]
     assert "<DD>Use &quot;open&quot;" in res["data"]
+
+
+def test_html_export_url_roundtrip():
+    from bs4 import BeautifulSoup
+
+    from buku import convert_bookmark_set, import_html
+
+    urls = ['https://www.google.com/search?q=a&hl=en', 'https://example.org/?page=2&notable=1', 'https://example.org/?q=a&copy;=2']
+    bms = [(i, url, 'Example', ',', '', 0) for i, url in enumerate(urls, 1)]
+    exported = convert_bookmark_set(bms, export_type='html')
+    imported = import_html(BeautifulSoup(exported['data'], 'html.parser'), False, None)
+    assert [item[0] for item in imported] == urls
 
 
 def test_convert_bookmark_set_rss_is_valid_xml():
