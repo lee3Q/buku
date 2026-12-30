@@ -5046,7 +5046,7 @@ def prompt(obj, results, noninteractive=False, deep=False, listtags=False, sugge
                     tagid_list = nav[2:].split()
                     tagstr = bdb.get_tagstr_from_taglist(tagid_list, unique_tags)
                     tagstr = tagstr.strip(DELIM)
-                    results = bdb.search_by_tag(tagstr)
+                    results = bdb.search_by_tag(tagstr, order=order)
                     new_results = True
                     cur_index = next_index = 0
                 except Exception:

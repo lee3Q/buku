@@ -1376,6 +1376,19 @@ def test_list_tags(capsys, bukuDb):
     assert err == ""
 
 
+@pytest.mark.parametrize('command', ['t work', 'g 1'])
+def test_prompt_tag_search_respects_order(bukuDb, capsys, command):
+    bdb = bukuDb()
+    _add_rec(bdb, 'https://one.example', 'Alpha', ',work,')
+    _add_rec(bdb, 'https://two.example', 'Zulu', ',work,')
+
+    with mock.patch('builtins.input', side_effect=['v -title', command, 'q']):
+        prompt(bdb, None)
+
+    output = capsys.readouterr().out
+    assert output.index('Zulu') < output.index('Alpha')
+
+
 def test_prompt_edit_tags_after_switching_db(tmpdir, bukuDb):
     path = tmpdir.join('other.db').strpath
     other = bukuDb(dbfile=path)
