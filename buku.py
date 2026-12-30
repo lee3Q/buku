@@ -2804,11 +2804,11 @@ class BukuDb:
 
         count = 0
 
-        if not resultset:
+        if resultset is None or (not resultset and self._to_export is not None):
             resultset = self.get_rec_all(order=order)
-            if not resultset:
-                print('No records found')
-                return False
+        if not resultset:
+            print('No records found')
+            return False
 
         old = self._to_export or {}
         if self._to_export is not None:

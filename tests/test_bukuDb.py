@@ -2282,6 +2282,17 @@ def test_exportdb_empty_db(bukuDb):
             assert not res
 
 
+def test_exportdb_empty_search_results(bukuDb, tmp_path):
+    db = bukuDb()
+    _add_rec(db, 'https://example.com', 'Example', ',blue,')
+    results = db.search_by_tag('red')
+    assert results == []
+
+    output = tmp_path / 'bookmarks.md'
+    assert not db.exportdb(str(output), results)
+    assert not output.exists()
+
+
 def test_exportdb_single_rec(bukuDb, tmpdir):
     f1 = NamedTemporaryFile(delete=False)
     f1.close()
