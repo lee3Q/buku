@@ -2971,15 +2971,12 @@ class BukuDb:
             if is_nongeneric_url(url):
                 continue
 
-            # get tags
-            res = cur.execute('SELECT parent FROM moz_bookmarks WHERE '
-                              'fk={} AND title IS NULL'.format(row[0]))
-            bm_tag_ids = [tid for item in res.fetchall() for tid in item]
-
-            bookmark_tags = []
-            for bm_tag_id in bm_tag_ids:
-                res = cur.execute('SELECT title FROM moz_bookmarks WHERE id={}'.format(bm_tag_id))
-                bookmark_tags.append(res.fetchone()[0])
+            # Firefox stores tag entries in folders under the tags root.
+            res = cur.execute('SELECT tag.title FROM moz_bookmarks AS entry '
+                              'JOIN moz_bookmarks AS tag ON tag.id = entry.parent '
+                              'JOIN moz_bookmarks AS root ON root.id = tag.parent '
+                              'WHERE entry.fk = ? AND root.guid = ?', (row[0], 'tags________'))
+            bookmark_tags = [tag for (tag,) in res]
 
             if add_parent_folder_as_tag:
                 # add folder name

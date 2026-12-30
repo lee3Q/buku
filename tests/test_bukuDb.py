@@ -2000,17 +2000,18 @@ def test_auto_import_chromium_empty_account_roots(bukuDb, chromium_profile, caps
     assert 'Could not import' not in capsys.readouterr().out
 
 
-@pytest.fixture()
-def firefox_db(tmpdir):
+@pytest.fixture(params=['', None])
+def firefox_db(tmpdir, request):
     dir_path = os.path.dirname(os.path.realpath(__file__))
     res_yaml_file = os.path.join(dir_path, "test_bukuDb", "firefox_res.yaml")
     res_nopt_yaml_file = os.path.join(dir_path, "test_bukuDb", "firefox_res_nopt.yaml")
-    ff_db_path = os.path.join(dir_path, "test_bukuDb", "places.sqlite")
-    if not os.path.isfile(ff_db_path):
-        db = sqlite3.connect(ff_db_path)
+    ff_db_path = str(tmpdir.join('places.sqlite'))
+    with sqlite3.connect(ff_db_path) as db:
         with open(os.path.join(dir_path, 'test_bukuDb', 'places.sql'), encoding='utf-8') as sql:
-            db.cursor().executescript(sql.read())
-        db.commit()
+            db.executescript(sql.read())
+        # Firefox can store untitled bookmarks with a NULL title.
+        db.execute("UPDATE moz_bookmarks SET title = ? WHERE type = 1 AND title = ''", (request.param,))
+    db.close()
     return ff_db_path, res_yaml_file, res_nopt_yaml_file
 
 
